@@ -1,0 +1,78 @@
+Python 3.10.9
+d=4, four-step max 14, passive twelve-step max 2051/4096
+  H=62 hits=140220152016 11B/m_lower < 0.923069
+  H=64 hits=363283703068 11B/m_lower < 0.615475
+  H=66 hits=941688799844 11B/m_lower < 0.410379
+  H=68 hits=2442187980848 11B/m_lower < 0.273606
+  H=70 hits=6336489626576 11B/m_lower < 0.182395
+  H=72 hits=16447658849072 11B/m_lower < 0.121571
+  H=74 hits=42710490863268 11B/m_lower < 0.081016
+  H=76 hits=110950755091336 11B/m_lower < 0.053978
+  H=78 hits=288324917970052 11B/m_lower < 0.035957
+  H=80 hits=749517974113864 11B/m_lower < 0.023947
+  H=82 hits=1949046698159284 11B/m_lower < 0.015945
+  H=84 hits=5069857442034936 11B/m_lower < 0.010614
+  H=86 hits=13191556443986020 11B/m_lower < 0.007064
+  H=88 hits=34333423109469500 11B/m_lower < 0.004701
+  H=90 all=9040096832005827410 11B/m_lower < 0.316195
+  H=92 all=23803103304836864510 11B/m_lower < 0.212662
+d=5, four-step max 14, passive twelve-step max 2079/4096
+  H=62 hits=109865355396 11B/m_lower < 0.885820
+  H=64 hits=280608286428 11B/m_lower < 0.582059
+  H=66 hits=717127415016 11B/m_lower < 0.382508
+  H=68 hits=1833715917200 11B/m_lower < 0.251382
+  H=70 hits=4691322213872 11B/m_lower < 0.165204
+  H=72 hits=12008059001472 11B/m_lower < 0.108564
+  H=74 hits=30750570164068 11B/m_lower < 0.071336
+  H=76 hits=78781684799320 11B/m_lower < 0.046869
+  H=78 hits=201919764394932 11B/m_lower < 0.030790
+  H=80 hits=517731168411336 11B/m_lower < 0.020224
+  H=82 hits=1327983644255684 11B/m_lower < 0.013282
+  H=84 hits=3407499179091576 11B/m_lower < 0.008721
+  H=86 hits=8746324600205476 11B/m_lower < 0.005726
+  H=88 hits=22457166559067816 11B/m_lower < 0.003759
+  H=90 all=5529129092083093678 11B/m_lower < 0.236368
+  H=92 all=14372451192242747602 11B/m_lower < 0.156942
+All checks passed.
+Local: d=4, forward and backward slot counts match through H=92.
+Local: d=5, forward and backward slot counts match through H=92.
+Long exchanges: verified five-state fifth power by six slots.
+Orders: 81 integer decompositions, cycle lengths g=8..2000.
+Block separation: all allowed pairs and both directions for 4..39 blocks.
+Long-exchange margins and exact rounding residues: 252
+Both jump suffix maxima reproduced with oriented cycle slots.
+Connected balanced selections: intact 0, trees [7, 7, 1, 1, 1, 1, 7, 7, 1, 1, 1, 1] pieces [1, 1, 1, 1, 6, 6, 6, 6]
+Ring vertices 2160 edges 3240 width 5
+forward {'free three': 360, 'total': 720, ('fixed three', 0): 242, ('fixed three', 1): 118}
+reverse {'free three': 360, 'total': 720, ('fixed three', 0): 255, ('fixed three', 1): 105}
+All padded-layer deletions passed.
+Padded local systems: 1776
+Root local systems: 3150
+Linear runs with strip interfaces: {'total': 1020, 'second root pair': 36, 'merges': 992}
+Sharper constants and odd-ball sums through h = 204: pass
+Rotation and reversal checks: {'split': 17, 'two neighbours before deletion': 7591, 'cross-path': 37, 'marked exits': 20, 'covers including mirrors': 80, 'padded retry': 8, 'separation cuts': 13}
+Walk counts and final-step estimates through h = 204: pass
+Tagged exchange inversions through J = 6: 657524
+Preliminary moves and inversions through J = 7: 93500
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+'EvenPowers.Model.even_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Padded.route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Padded.two_options' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Suffix.stationary' depends on axioms: [propext, Quot.sound]
+'Suffix.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DartCut.Graph.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DartCut.Graph.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicCount.finalStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicCount.radius' depends on axioms: [propext, Quot.sound]
+'CubicCount.targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicCount.completions' depends on axioms: [propext, Quot.sound]
+'CubicCount.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PivotBalls.Frame.pivot_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PivotBalls.Frame.rotation_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PivotBalls.Frame.switch_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PivotBalls.Frame.choose_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PivotBalls.Frame.twentieth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reserve.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reserve.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Backwards.Data.cycle_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Backwards.Data.clean' depends on axioms: [propext, Classical.choice, Quot.sound]

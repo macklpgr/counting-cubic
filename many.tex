@@ -1,0 +1,1615 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=25mm,bottom=27mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,microtype,graphicx,xcolor,booktabs,fancyhdr}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{charcoal}{HTML}{242424}
+\definecolor{slate}{HTML}{494949}
+\hypersetup{linkcolor=charcoal,citecolor=charcoal,urlcolor=charcoal,
+pdfauthor={Mack Grenfell},
+pdfsubject={Preprint v1. Research, proofs, code and manuscript by OpenAI Codex under the direction of Mack Grenfell.},
+pdftitle={Counting cubic hypohamiltonian graphs of prescribed girth}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape\color{slate}Counting cubic hypohamiltonian graphs}
+\fancyhead[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.8ex plus -1ex minus -.2ex}
+{1.4ex plus .2ex}{\normalfont\Large\bfseries\color{charcoal}}}
+\makeatother
+\renewcommand{\ttdefault}{lmtt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.6em}
+\widowpenalty=8000\clubpenalty=8000\raggedbottom
+\linespread{1.05}
+\newtheoremstyle{paper}{8pt}{8pt}{\itshape}{}{\color{charcoal}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\wiring}{\hyperlink{wiring}{Figure~1}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\sect}[1]{Section~\ref{#1}}
+\newcommand{\subhead}[1]{\par\medskip\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\tinylist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\begin{document}
+\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{23}{27}\selectfont\bfseries Counting cubic hypohamiltonian\\graphs of prescribed girth\par}
+\vspace{8pt}
+{\large Mack Grenfell\hfill{\normalsize Preprint v1, 20 December 2026}\par}
+\endgroup\vspace{14pt}
+
+\noindent A graph is \emph{hypohamiltonian} if it has no Hamiltonian cycle but
+deleting any vertex leaves a Hamiltonian graph. Let $\HH(n,g)$ count isomorphism
+classes of simple cubic hypohamiltonian graphs on $n$ vertices of girth
+\emph{exactly} $g$. We take $n$ even and $g\ge4$ integral. Write
+\[
+           L=\log_2 n,\qquad H=2\lceil g/2\rceil .
+\]
+Unsubscripted logarithms are natural.
+
+\begin{theorem}\label{main}
+For each fixed $c>32/9$, uniformly for $n\ge c\,2^H$ as $n\to\infty$,
+\[
+                  \log\HH(n,g)=\tfrac n2\log n+O_c(n).
+\]
+For each fixed $c>8/9$, uniformly for $n\ge c\,2^H$ as $n\to\infty$,
+\[
+          \log\HH(n,g)\ge \tfrac n2\log n-\tfrac n4(\log\log n+\log\log\log n)-O_c(n).
+\]
+\end{theorem}
+\noindent In particular both ranges give the same leading term as for all
+cubic graphs. This comparison concerns logarithms. The proportion of cubic graphs
+that are hypohamiltonian tends to zero.
+
+\begin{theorem}\label{explicit}
+We have $\HH(n,g)\ge1$ under either of the following hypotheses.
+\begin{enumerate}\tinylist
+\item[(i)] $L\ge64$ and $H\le L-2$.
+\item[(ii)] $0<\eta\le1/8$, $L\ge 2^{21}/\eta^2$ and
+$n\ge(8/9)(1+\eta)2^H$.
+\end{enumerate}
+\end{theorem}
+\noindent For instance, at $n=2^{64}$ this gives every girth from $4$ to $62$.
+Taking $\eta=1/8$ gives every girth up to the greatest even integer at most $L$ once
+$L\ge2^{27}$. Smaller fixed $\eta$ allow even girths slightly above $L$ along
+suitable sequences of orders. The explicit thresholds concern existence. The error
+constants in Theorem~\ref{main} may depend on the slack in the respective hypotheses.
+In particular, for $H\le L-2$ the first estimate holds with one absolute error
+constant for all $n\ge2^{64}$. Indeed we can enlarge the constant over the finite
+initial interval using Theorem~\ref{explicit}(i). This gives no numerical lower bound
+beyond existence in that interval.
+
+\subhead{Two ways of completing the graph}
+Start with four bipartite graphs made of cycles and partial matchings. For the first
+bound, put nearly all vertices on eight cycles and choose the remaining edges in
+eight large matchings. The difficulty is to move a path end off such a cycle after a
+deletion. For the wider range, spread the vertices over many more cycles. This leaves
+fewer choices of matching, but permits longer exchanges to avoid short cycles. The
+same four-piece construction enforces non-Hamiltonicity in both cases.
+\newpage
+
+\section{Counting and girth}\label{idea}
+The construction of \cite[Theorem~1]{grenfell} gives existence for $4\le g\le
+L-\log_2 L-24$ from $L=64$ onwards. The cost of building many layers of comparable
+size is visible twice. Each has only about $n/L$ vertices available for avoiding
+short cycles. Even if all the matchings between layers were available, their
+factorials would give only $\tfrac n2\log(n/L)+O(n)$ in the logarithm.
+
+Our two constructions address these costs differently. Both start with a ring of
+cycles. Between successive cycles we match designated vertices. By subdividing some
+cycle edges we can leave many vertices of degree two while choosing the matchings.
+Walks through these layers grow strictly more slowly than in a cubic tree. We then
+have to fill the remaining degrees without losing the spanning paths needed after
+deletions.
+
+For the first bound we put almost all the vertices in eight large cycles, two per
+ring. We match across sets of linear size. To recover a spanning path after an
+arbitrary deletion we rotate its ends along matching edges. A switching argument
+forces an escape from the large cycle, even when a ball about the current endpoint
+can be larger than the entire set of desired targets. This is the content of
+Sections~\ref{large}--\ref{outside}.
+
+For the second bound we keep the layer sizes comparable and match inserted vertices
+across distant blocks. A deletion can force one such edge into a spanning path.
+\sect{pads} shows how to use it. Near the limit of the girth estimate, exchanges of
+two pairs can run out of choices. An estimate for even powers of the nonbacktracking
+transition gives many longer exchanges in Sections~\ref{walk}--\ref{long}.
+\sect{finite} gives a separate short-exchange proof of Theorem~\ref{explicit}(i).
+
+\subhead{Related counts}
+Skupie\'n \cite{sk} describes exponentially many hypohamiltonian snarks obtained by
+iterated dot products. Our counts are for the wider cubic class and give no
+corresponding bound for snarks. For fixed $0<\alpha<1$, Linial and Simkin
+\cite[Theorems~1.1 and 1.2]{ls} obtain $(\Omega(n))^{3n/2}$ labelled cubic graphs of
+girth at least $\alpha L$, retaining a Hamiltonian cycle. Dividing by $n!$ gives the
+scale $\tfrac n2\log n-O(n)$ for the logarithm of the number of classes there. Here
+we prescribe the exact girth, require non-Hamiltonicity and impose a spanning cycle
+after every deletion.
+
+\subhead{Proportions}
+Robinson and Wormald \cite{rw} show that almost every labelled cubic graph is
+Hamiltonian. The uniform labelled law has $\mathbb E|\operatorname{Aut} G|=1+o(1)$ by
+\cite[Sections~2.7 and 3.1]{w}. Weighting this law by $|\operatorname{Aut}G|$ and
+normalising produces the uniform law on classes and changes any invariant probability
+by $o(1)$. The short-cycle limit \cite[Theorem~2.5]{w} gives each fixed girth
+positive limiting probability. Thus the hypohamiltonian proportion tends to zero even
+conditional on any fixed girth. These comparisons leave the conditional proportion
+for growing girth undecided.
+
+\section{Four bipartite pieces}\label{four}
+A \emph{piece} is a simple bipartite graph with equal colour classes. The ports
+$p_0,p_1$ have colour zero and $p_2,p_3$ colour one. They have degree two and all
+other vertices have degree three. Write $ij$ for a path joining $p_i,p_j$. A piece is
+\emph{flexible} if it admits
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item a spanning path between any two ports of opposite colours,
+\item both $01\mid23$ and $02\mid13$ as pairs of disjoint paths covering the piece,
+\item after deleting any vertex, a spanning path between the two ports of
+the opposite colour.
+\end{enumerate}
+\begin{figure}[ht]\centering
+\noindent\raisebox{.323\linewidth}[0pt][0pt]{\hypertarget{wiring}{}}%
+\includegraphics[width=\linewidth]{wiring.pdf}
+\par\smallskip
+{\small\noindent\textbf{Figure 1.} A number $i$ marks port $p_i$ of the adjacent piece.
+White denotes colour zero, dark colour one. The two trees share $B_0$ and $B_1$.
+Each $D_h$ belongs to one half.\par}
+\end{figure}
+Take four disjoint flexible pieces in order $B_0,D_0,B_1,D_1$. In half $h$ the two
+centres are adjacent. Centre $r$ has leaves $(r,0)$ and $(r,1)$ from left to right.
+At $(r,c)$ join $D_h$ at colour $r\xor c\xor(1-h)$ and $B_c$ at colour $r\xor hc$,
+where $\xor$ denotes addition modulo two. Explicitly, the two port numbers in
+\wiring{} are
+\[
+ r+2(r\xor c\xor(1-h)),\qquad (1-c)h+cr+2(r\xor hc)
+\]
+respectively. In particular row $r$ uses $p_r,p_{r+2}$ of $D_h$. The graph is simple
+and cubic.
+
+\begin{lemma}\label{assembly}
+The graph is hypohamiltonian. Even without flexibility it is non-Hamiltonian.
+\end{lemma}
+\begin{proof}
+Summing degrees on the two sides of a piece shows that a spanning cycle uses equally
+many attachments of each colour, one or two by connectivity. Contracting the pieces
+leaves a connected selection of attachment and tree edges. In particular every vertex
+after contraction has even selected degree.
+
+Call a selected edge from a leaf to a $B$-piece an exit. Each half has two or four
+exits by parity and connectedness. If the centre edge is selected, exactly one leaf
+per row omits its edge to the centre and must use both remaining edges. With two
+exits these are the exiting leaves. With four exits these two leaves are precisely
+those using $D_h$. They must then have opposite $D_h$ colours, hence the same column.
+The centres join the other two leaves, also in one column.
+
+If the centre edge is absent, each leaf uses its centre and either $D_h$ or its exit.
+Four exits would isolate $D_h$. Two exits in one row would isolate the other row with
+$D_h$. We have proved that two exits are in opposite rows, while four never allow
+passage from $B_0$ to $B_1$ within that half. To connect $B_0$ and $B_1$, one half
+must therefore have two exits in different columns. Even degrees force the same in
+the other half. Half zero sends different colours to the two $B$-pieces and half one
+sends the same colour to both. Exactly one $B$-piece receives two edges of one
+colour, contradicting balance.
+
+\smallskip After a deletion, seek a connected selection with degree two at each
+surviving tree vertex. At each intact piece take the same number of attachments of
+each colour, one or two. At a damaged piece take both attachments of the colour
+opposite to the deleted vertex and no others. Fill in allowed paths. If several
+circuits result, two meet at a contracted four-edge piece by connectivity. Switching
+to the other pairing joins them. Repeat until one circuit remains.
+
+We use two selections in an intact half. \emph{Two exits} may be any opposite-row
+pair in different columns. Use the centre edge, omit the centre links to the exiting
+leaves and use all four $D_h$ edges. \emph{Four exits} use the centre edge and route
+one column through the centres and the other through $D_h$. The first connects the
+columns after contraction. The second joins the two exits in each column separately.
+
+\emph{A deletion in $B_c$.} In each half take two exits, choosing the row in column
+$c$ to give the required opposite colour there. The other column receives different
+colours because the row changes within each half and exactly one column reverses its
+colour rule between halves.
+
+\emph{A deletion in $D_h$.} Use all four exits. Route the diagonal of the required
+colour through $D_h$ and the other through the centres. Both routes join the columns.
+Use four exits in the intact half. Each $B$-piece sees all four edges.
+
+\emph{A centre or leaf deletion.} Choose two exits in different columns of the same
+row in the damaged half. In the other half the two complementary colours at the
+$B$-pieces specify opposite rows, so the intact two-exit selection works. For a
+deleted centre use the exits in its row, both centre links in the other row, and all
+four $D_h$ edges. For a deleted leaf $(r,c)$ use both exits in row $1-r$. Keep the
+centre edge, the centre link to $(r,1-c)$ and that to $(1-r,c)$. The two leaves of
+column $1-c$ use $D_h$, at opposite colours. These choices are connected after
+contraction in every case.
+\end{proof}
+
+\section{Covering a ring of cycles}\label{ordinary}
+A \emph{ring} $Q$ has a cyclic sequence of at least three layers with $m\ge5$ active
+vertices of each colour per layer, indexed modulo $m$. An ordinary layer is the cycle
+$L_i,R_i,L_{i+1},R_{i+1},\ldots$. We also allow subdivisions of $R_iL_{i+1}$ by an
+even number of vertices. In a \emph{padded} layer each such edge is subdivided twice,
+giving $R_i,l_i,r_i,L_{i+1}$. Vertices $L,l$ have colour zero, $R,r$ colour one. The
+root layer is ordinary. An ordinary link matches all active $L$'s to all active $R$'s
+of the next layer. The inserted vertices receive a further matching between colours,
+specified later.
+\begin{figure}[ht]\centering
+\includegraphics[width=.98\linewidth]{layers.pdf}
+\par\smallskip
+{\small\noindent\textbf{Figure 2.} Two stretches of a layer cycle.
+Solid stubs belong to ordinary links. Dashed stubs belong to the
+matching of inserted vertices. White vertices have colour zero.\par}
+\end{figure}
+
+Each layer can carry $k$ disjoint paths from $k$ specified incoming $R$ vertices to
+outgoing $L$ vertices, together covering the layer, for $1\le k\le m$. Cut all
+$R_iL_i$ at the chosen indices, or all $R_iL_{i+1}$ there, using this second option
+only in ordinary layers. These \emph{uniform cuts} preserve the set of indices or
+shift it by one. The first rule sends each $R_i$ to the next selected $L$ in cyclic
+order, with subdivisions immaterial. The second sends it to the $L$ one index after
+the preceding selected index. Thus a permutation of \emph{sets} does not specify the
+path correspondence.
+
+A strip consists of consecutive layers with their outgoing links. It is
+\emph{universal through size $K$} if for each $1\le k\le K$ it can take any ordered $k$ distinct inputs
+to any ordered $k$ distinct outputs in the specified order using uniform cuts and
+links. We take $K=3$ unless specified. Extra layers at either end preserve universality. Each fixed cut rule acts
+bijectively on ordered inputs, since the output set determines the input set and the
+paths determine the correspondence. Boundary links merely relabel positions.
+
+\begin{lemma}\label{ring}
+Suppose two disjoint universal strips avoid the root. Deleting $L_a,R_a$ in the root
+gives the six intact covers of a flexible piece, and the required deletion paths for
+all vertices in ordinary layers.
+\end{lemma}
+\begin{proof}
+Write $p_0=L_{a+1}$ and $p_3=R_{a-1}$ in the root layer. Let $p_1$ be the previous
+layer's $L$ matched to $R_a$, and $p_2$ the next layer's $R$ matched from $L_a$. Thus
+$L$ has colour zero.
+
+For the intact covers relabel the root layer so that $a=0$. The part left in it is
+the path from $p_0=L_1$ to $p_3=R_{-1}$. All other layers together are universal. The
+table gives any further cut in this path and the routes to take around the strip. A
+route from $p_2$ starts at the neighbour of the deleted $L_0$. A route to $p_1$ stops
+just before the deleted $R_0$. Thus we can use the ordinary strip routes and drop any
+missing end edges.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cover & Further cut & Routes around the strip\\
+\midrule
+$02$ & None & $p_2\to p_3$\\
+$13$ & None & $p_0\to p_1$\\
+$12$ & None & $p_2\to p_3,\quad p_0\to p_1$\\
+$03$ & $R_1L_1$ & $L_1\to R_1$\\
+$01\mid23$ & $R_1L_1$ & $p_2\to R_1,\quad L_1\to p_1$\\
+$02\mid13$ & $R_1L_2$ & $p_2\to R_1,\quad L_2\to p_1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the fourth row the cut isolates $L_1$, which the route reconnects through $R_1$.
+In the last row the cut leaves paths $p_0$ to $R_1$ and $L_2$ to $p_3$, so the two
+prescribed routes give precisely the required pairing.
+
+Call $L_a,R_a$ the root pair. For a further deletion in the piece, delete that vertex
+and the opposite-colour member of the root pair in $Q$. It suffices to find a
+Hamiltonian cycle after these two deletions. The remaining root vertex has degree
+two, and removing it gives the required spanning path. When both holes are in the
+root layer, one or two paths remain there, each with opposite-colour ends. The
+complementary strip closes them into one cycle.
+
+For the remaining ordinary cases let $U$ run forward from the layer missing $R_i$ to
+the layer missing $L_j$, and $V$ forward from the latter back to the former. Exclude
+both damaged layers. An empty interval means just a link. One hole is in the fixed
+root layer, so at most one of the two universal strips meets the other hole. Hence
+$U$ or $V$ is universal.
+
+\paragraph{When $U$ is universal.}
+Use one path on $V$ with fixed uniform cuts. This gives a bijection from a starting
+$L_q$ to the finishing $R_p$. Choose $q\notin\{j-1,j\}$ with $p\notin\{i,i+1\}$,
+excluding at most four choices. In the layer missing $R_i$ cut $L_pR_p$, giving paths
+with ends $(L_{i+1},L_p)$ and $(R_p,L_i)$. In the layer missing $L_j$ cut $R_qL_q$,
+giving $(R_j,L_q)$ and $(R_q,R_{j-1})$. The path through $V$ thus completes a
+connection from $L_i$ to $R_j$. Route $U$ from $(L_i,L_{i+1},L_p)$ to
+$(R_q,R_j,R_{j-1})$ in that order. The result is one circuit.
+
+\paragraph{When $V$ is universal.}
+Use four paths through $U$ with fixed uniform cuts of the first kind. The index map
+$\sigma$ of the links carries the input \emph{set} to the output set. Start with four
+indices containing
+\[
+            \{i,i+1\}\cup\sigma^{-1}\{j-1,j\}.
+\]
+In the layer missing $R_i$ write $L_p,L_q$ for the extra two selected positions in
+order from $L_{i+1}$ to $L_i$. Cutting $L_pR_p,L_qR_q$ pairs $L_{i+1}$ with $L_p$.
+Cutting $R_{p-1}L_p,R_{q-1}L_q$ instead pairs $L_q$ with $L_i$. Each choice leaves
+two paths from the other selected positions to two inputs from $V$.
+
+At the far end write $R_r,R_s$ for the extra two positions in order from $R_j$ to
+$R_{j-1}$. Cut $R_rL_r,R_sL_s$. This pairs $R_s$ with $R_{j-1}$ and leaves two paths
+to $V$. Of the two starting pairs, choose one whose image under the \emph{actual path
+bijection} through $U$ differs from this far pair. A closed component would require
+equality of the two pairs, so there are just two paths with four ends at $V$. If both
+paths go through, use the pairing through $V$ that joins them. If each has both ends
+on one side, either pairing works.
+\end{proof}
+
+\section{Exact girth and the number of presentations}\label{exact}
+Let $g'=g$ for $g\ge6$, and $g'=8$ otherwise. In each of the four rings we use an
+even safety threshold $h\ge\max\{8,H\}$. Put $G=2\lfloor g'/2\rfloor$. We specify two
+edges before completing any matching. All other choices must keep the graph simple
+and create no new cycle of length below $h$. All widths used in the constructions
+satisfy $m>2h$.
+
+When the next layer after the root is ordinary, prescribe the edges from $L_0,L_1$ at
+the root to $R_0,R_{(G-4)/2}$ in that layer. They give a cycle of length $G$ with the
+short arcs of the two layers. If instead the next layer is padded, we will have
+$G\ge8$. Set $e=1$ if $4\mid G$ and $e=2$ otherwise, and $q=(G-2-2e)/4$. Prescribe
+the edges from $L_0,L_e$ to $R_0,R_q$, respectively. The short arcs have lengths $2e$
+and $4q$, giving the same length $G$. Every complementary arc and every layer cycle
+has length greater than $h$.
+
+If $g'$ is even, delete the adjacent root pair at index two in the ordinary case and
+three in the padded case, preserving the cycle. If $g'$ is odd, delete the root pair
+at zero. This breaks the unique cycle below $g'$, leaving a path of length $g'-4$
+between $p_0=L_1$ in the root and $p_2=R_0$ in the next layer. In both cases the
+piece has girth at least $g'$. Any path between two ports closes through one or both
+deleted vertices with at most three extra edges. Hence port distances are at least
+$G-3\ge g'-4$.
+
+Assuming flexibility, assemble by Lemma~\ref{assembly}. A cycle meeting the trees
+must visit the pieces, as the trees are acyclic. With one maximal visit it must use
+at least four further edges to return between distinct leaves of one tree. With
+$j\ge2$ maximal visits there are at least $2j$ attachment edges, even if successive
+visits share a leaf. The length is at least $j(g'-2)\ge g'$. Equality at the target
+girth is witnessed in $D_0$ by the surviving cycle or by closing its $02$ path
+through row zero with four more edges.
+
+\paragraph{Girths four and five.}
+Start all four pieces as for $g=8$. Modify only $D_0$, once for girth five and twice
+for girth four. In each step let $u=p_0,w=p_1$. First take $v=p_3,z=p_2$. For the
+second step take $v=p_2,z=p_3$ in the new numbering. Add vertices $x,y$ of colours
+zero and one and the edges $xv,xy,yu$. The new port order is $(x,w,y,z)$.
+
+For the spanning path from $x$ to $y$ use an old spanning path from $v$ to $u$. For
+$x$ to $z$ start $xyu$ and for $y$ to $w$ start $yxv$. For $w$ to $z$ join the old
+cover $uw\mid vz$ through $uyxv$. Deleting $x$ or $y$ needs just one old spanning
+path and the surviving attachment. After an old deletion of colour zero, prepend
+$yxv$ to the damaged path from $v$ to $z$, identifying the common end. Colour one is
+symmetric.
+
+For the new pairing $xw\mid yz$, extend the old $uz\mid wv$ by $xv,yu$. For $xy\mid
+wz$, take the edge $xy$ and an old spanning path. Extending $uw\mid vz$ by $xv,yu$
+also gives $xz\mid wy$. Thus $uz\mid wv$ is available at both steps. It is the
+original $02\mid13$ at the first step. The extra $03\mid12$ obtained then supplies it
+for the second.
+
+After the first step the edge $xy$ closes through row zero to give a pentagon. Any
+new internal cycle uses $uyxv$ and at least five old edges by the even case. The
+second step joins the ends of the first $xy$ by a three-edge path, making a square.
+Bipartiteness excludes internal triangles. All port distances are at least one, so
+the preceding count of attachment edges applies in both cases.
+
+\subhead{Order}
+Write $r=\max(6-g,0)$ for the number of these operations. If $W_i$ is the number of
+vertices of either colour in the $i$th ring before root removal, we require
+\[
+      \sum_{i=1}^4 W_i=S,\qquad S=n/2-2-r .
+\]
+Indeed the four pairs removed and the twelve tree vertices contribute a net four, and
+the extra operations contribute $2r$.
+
+\begin{lemma}\label{decode}
+Fix the ordered layer specifications, including the widths and the positions of all
+subdivisions. For $a$ layers in total, at most $n^{32}2^{3n/2}(2n)^a$ distinct arrays
+of matching edges give the same isomorphism class. Also $\log\HH(n,g)\le(n/2)\log
+n+O(n)$ whenever $\HH(n,g)>0$.
+\end{lemma}
+\begin{proof}
+In a representative mark the twelve tree vertices, the at most four vertices added at
+small girth, and the sixteen original ports in their slots. Remove trees and
+additions and restore four named adjacent root pairs, using the recorded ports. This
+gives $n-4-2r$ vertices. Colour each edge as cycle or matching. The cycle components
+are then the layers. For each ordered layer choose an origin and direction. These
+choices determine every coordinate and hence every matching entry, even between
+different kinds of layers. This proves the multiplicity bound. Path witnesses have no
+place in the arrays.
+
+Pairing $3n$ labelled half-edges gives at most $(3n)^{3n/2}$ labelled graphs. A
+connected cubic graph has at most $n6^n$ automorphisms by choosing a root image and
+local neighbour permutations and propagating along a spanning tree. Hypohamiltonian
+graphs are connected. Dividing by $n!/(n6^n)$ gives the claimed upper bound.
+\end{proof}
+
+\section{Counting matchings and routing strips}\label{switch}
+Consider disjoint sets of $q$ vertices of degree two on opposite sides of a bipartite
+graph made of layer cycles and a partial matching. Match the two sets to each other.
+Each vertex has at most $f$ forbidden partners. A partial choice is \emph{safe} if
+the graph remains simple and no new cycle of length below $h$ has been introduced.
+Any planted cycle belongs to the base. Treat a repeated edge as a cycle of length
+two.
+
+\begin{lemma}\label{switches}
+Let $D$ bound, from any unmatched endpoint, the number of candidates in the opposite
+pool, matched or free, reachable by paths of odd length at most $h-3$ beginning and
+ending with cycle edges, uniformly in all safe partial matchings. Put
+$T=2D+2^{h/2}+2f$. If $T<q$, there are at least
+\[
+                   q!(1-T/q)^q                                      \tag{1}\label{eq1}
+\]
+safe allowed completions. For the uniform law on them, after any $s$ feasible pair
+exposures, the probability of any further specified pair in either direction is at
+most
+\[
+                       (q-T-s-1)^{-1}                                \tag{2}\label{eq2}
+\]
+when the denominator is positive.
+\end{lemma}
+\begin{proof}
+Match the first $i$ left vertices in a fixed order and let $a$ be next. Tag one of
+the $q-i$ unused right vertices $b$. Index $q$ disjoint sets by their right end $d$,
+a singleton when unused and a pair $cd$ when used. For a singleton add $ad$. For a
+pair replace $cd$ by $ad,cb$. At most $2f$ choices violate partner restrictions.
+
+A short cycle using just one new edge needs a path of odd length at most $h-3$ from
+$a$ to $d$ or from $b$ to $c$, after removing $cd$ if present. Count candidate
+endpoints by nonbacktracking paths from $a,b$ in the graph before that removal. The
+first and last edges of the relevant paths are layer edges, as the matching edges at
+the ends are absent on those paths. Each possible endpoint excludes at most one pair.
+A cycle with both new edges either needs an alternative old path from $c$ to $d$,
+already of length at least $h-1$ by safety of the unprescribed $cd$, or uses old
+paths from $a$ to $c$ and $b$ to $d$ totalling at most $h-4$. In the latter case one
+has length at most $h/2-2$. Since $a,b$ have degree two, their two balls together
+exclude fewer than $2^{h/2}$ pairs. So we lose at most $T$ choices overall.
+
+The result determines $d$. For singleton preimages delete $ad$ and guess $b$ in at
+most $q-i$ ways. Otherwise guess $c$ in $i$ ways and read its partner $b$. Each step
+therefore multiplies the count by at least $(q-i)(q-T)/q$, proving \eqref{eq1}. For
+\eqref{eq2}, remove the specified pair $ab$ from a completion containing it, and
+switch with any eligible unexposed remaining pair. The two new partners of $a,b$
+recover the swap and the source. The available choices are at least $q-T-s-1$. This
+applies to adaptive queries provided the transcript reveals only pairs and
+consequences of them.
+\end{proof}
+
+\subhead{Walk bounds}
+One can always use $D=3\cdot 2^h$. A more useful bound follows from the first and
+last steps. Define
+\[
+       C_1=2,\quad M_1=0,\qquad C_{j+1}=C_j+2M_j,\quad M_{j+1}=C_j,
+       \qquad D_*=\sum_{\substack{1\le j\le h-3\\ j\text{ odd}}} C_j .
+\]
+The two sequences bound the numbers of nonbacktracking walks from one start taking a
+cycle edge first and ending on a cycle edge or a matching edge, respectively. Thus
+\[
+             C_j=\tfrac23(2^j-(-1)^j).
+\]
+Consequently one may take
+\[
+                      D=D_*\le 2^h/9+O(h).                         \tag{3}\label{eq3}
+\]
+Indeed both endpoints of a prospective edge must use cycle edges in any alternative
+path once the old pairs there have been removed. Counting walks before removal only
+enlarges the bound. This reasoning also applies to candidate-dependent deletions
+later on.
+
+\begin{lemma}\label{mix}
+Use a strip of width $m\ge10^4$. Suppose at $a$ transitions into ordinary layers the
+fresh incoming link is sampled uniformly from safe allowed completions, with
+\eqref{eq2} bounded by $\gamma/m$ after up to $2k$ exposures. Take
+$(k,\gamma)=(3,1.1)$ or $(8,1.01)$. The probability of failure of universality
+through size $k$ is at most $k m^{3k}(5/6)^a$.
+\end{lemma}
+\begin{proof}
+Use just the first cut between these transitions. At a transition let $f_0,f_1$ be
+the two actions on ordered tuples, $\rho=f_0^{-1}f_1$ and $\pi$ the fresh link. For a
+fixed ordered $j$-tuple $X$ with $j\le k$ and any set $W$ of at most half the tuples,
+expose $\pi X$. The probability of two cyclically consecutive indices is at most
+$j(j-1)\gamma/m$. Otherwise the entries of $\rho\pi X$ are fresh since their set is
+translated by one. Exposing their preimages therefore gives
+\[
+      \Pr(\pi^{-1}\rho\pi X\in W)\le k(k-1)\gamma/m+\gamma^k/2<2/3.
+\]
+All probabilities are conditional on the preceding links. For a fixed input let $s$
+of $N$ tuples be reachable. The union of the two images increases the size by
+$\Delta$, the number escaping this reachable set under the conjugate permutation.
+Counting escapes from the smaller side gives $\mathbb E\Delta\ge\min(s,N-s)/3$. The
+potential $(N-s)/s$ decreases by $N\Delta/(s(s+\Delta))\ge N\Delta/(2s^2)$, so its
+conditional expectation contracts by at least a sixth. All intermediate fixed choices
+preserve size. Summed over inputs and sizes the initial potential is at most
+$km^{2k}$. Any failure contributes at least $m^{-k}$, proving the bound.
+\end{proof}
+We will expose links along each required strip in order. A prescribed link is
+completed first and is never one of the random transitions. Unused links can be
+completed later. Thus the hypotheses of the lemma only concern histories up to the
+current transition, with no conditioning on future success.
+
+\section{Two large cycles in each ring}\label{large}
+We prove the first assertion of Theorem~\ref{main}. Fix $c>32/9$. Constants in this
+construction may depend on $c$. Take $h$ greatest even with $c\,2^h\le n$, so $h\ge
+H$ and $h=L+O_c(1)$. From now until \sect{pads} take $n$ sufficiently large. Set
+\[
+               w=\lceil n/L^2\rceil,\qquad b=\lceil200L\rceil .
+\]
+Use $w$ as the active width of each layer. Each ring has $12b$ units in cyclic order,
+indexed from zero, each consisting of ten ordinary layers followed by one padded
+layer. Call the inserted vertices of padded layers \emph{small}. The fifth ordinary
+layer of unit zero is the root $B$. The fifth ordinary layers of units $4b,8b$ will
+become the large cycles $Z_1,Z_2$. Assign each padded layer to the more distant of
+those two units in cyclic unit distance, breaking ties toward $Z_1$. Each assigned
+layer is at least $2b$ units from its own large cycle, and each cycle has $\Theta(b)$
+assigned layers. Plant the two edges of \sect{exact}.
+
+\subhead{Ordinary links}
+Require the nearest $b$ complete units on each side of each large cycle, excluding
+its own unit, to be universal for tuple sizes through eight. These four strips are
+disjoint and avoid the prescribed link.
+
+While forming ordinary links the small vertices have degree two. The number of
+nonbacktracking walks of length at most $h$ from any point is $O(\lambda^h)$ for some
+absolute $\lambda<2$. To see this, complete any missing ordinary links arbitrarily.
+From any directed edge there is a nonbacktracking continuation meeting a degree-two
+vertex in a bounded number of steps. At an active vertex take a layer step if the
+preceding edge was a link. Otherwise take the available link. After each link take a
+layer step then another link. Successive links then have the same direction, so
+within eleven links one arrives at a padded layer, where one of the two layer steps
+leads to an inserted vertex. A start already at a small vertex has just one
+continuation. Thus among $2^{30}$ potential continuations of length 30 at least one
+is missing, uniformly over directed edges. Iteration gives the assertion. This proves
+$D=o(w)$ for the preliminary construction, even with the plant. Hence \eqref{eq1}
+applies with $f=0$, and \eqref{eq2} on any unprescribed link is at most $1.01/w$
+after at most sixteen exposures for all sufficiently large $n$. By Lemma~\ref{mix}
+each failure probability is at most $8w^{24}(5/6)^{b-1}=o(1)$. Fix a successful array
+of ordinary links.
+
+\subhead{Orders and final matchings}
+Take four rings. In each ring the preliminary half-order is $12b\,(10+2)w=144bw$,
+counting the two inserted small vertices per gap in padded layers. Distribute the
+integer
+\[
+                   n/2-2-r-4\cdot144bw
+\]
+as evenly as possible among the eight large cycles. A share of $z$ means $m=w+z$.
+Since $bw=O(n/L)=o(n)$, each $m\sim n/16$. This realises every sufficiently large
+even order. The order identity includes twelve tree vertices, eight removed roots and
+$2r$ added vertices. Enlarge each $Z_i$ accordingly to length $2m_i$. Old active
+pairs now occupy indices $\lfloor jm_i/w\rfloor,\ 0\le j<w$, in order on the
+alternating cycle. This just inserts an even number of vertices between old pairs.
+Call the active positions on a large cycle \emph{marked}. All other positions on it
+are \emph{unmarked}. The subdivision cannot reduce girth and misses the plant. The
+first cut at marked positions has exactly its old labelled correspondence. No second
+cut on a large cycle is used.
+
+Fix numbers $\beta,\theta$ such that
+\[
+          \frac{16}{9c}<\beta<\frac12,\qquad
+          \frac{3\beta}{4(1-\beta)}<\theta<\frac34 .
+\]
+For each large cycle in turn form a single pool on each colour consisting of its
+unmarked vertices and the small vertices assigned to it. Write $m=m_i$, $J$ for the
+number of assigned small vertices per colour and $q=m-w+J$. We have $J=\Theta(n/L)$,
+$q\sim m$, and $D_*\le\beta m$. In particular the two distance tests of
+Lemma~\ref{switches}, all small vertices and any number of exposures bounded by a
+fixed polynomial in $L$ together cost at most $(2\beta+o(1))m$ choices. This leaves a
+lower bound $q!\exp(-O(q))$ in \eqref{eq1}, and an $O(1/m)$ conditional upper bound
+in \eqref{eq2}. Use a uniform safe perfect matching as in Lemma~\ref{switches},
+forbidding small-to-small pairs ($f=J$). Thus every small vertex is paired to an
+unmarked vertex of its assigned large cycle by a \emph{jump}. All other new pairs are
+chords in that cycle. These choices complete every degree to three. All distance
+tests in the proof refer to the ambient graph, retaining the vertex to be deleted.
+Edits and rotations of covering paths do not change the ambient graph. All bounds for
+one pool are uniform over the earlier choices, including any matching already in the
+other pool, which is fixed during the argument.
+
+\subhead{What the large cycle must supply}
+
+We now describe the local property required from these matchings. Suppose an
+$R$-coloured vertex $x$ of a large cycle or of an assigned padded layer is deleted.
+We also intend to delete an $L$ in the root later. For the moment work only in the
+affected large cycle $Z$ and at up to two sites in padded layers.
+
+\begin{itemize}\tinylist
+\item If $x=R_i$ or $r_i$ in a padded layer, its two remaining cycle neighbours are the
+small $l_i$ and an active $L_f$, with $f=i$ or $i+1$, respectively. Use the jump from
+$l_i$ to an unmarked $R$ of $Z$. This hole constitutes one site, with fixed outgoing
+index $f$.
+\item A path end on $Z$ of colour $L$ using a jump to $r_t$ constitutes another site. Cut $r_tL_{t+1}$ there. Its fixed outgoing index is $t+1$.
+\end{itemize}
+
+If $x$ is on $Z$, only the second kind can occur. Sites may share a layer. We insist
+that every cut exist and avoid the hole. Fixed indices in one layer must be distinct.
+For a hole in a padded layer this excludes at most two possible $r_t$ targets in its
+layer. Two sites of the second kind automatically satisfy the condition by
+distinctness of matching partners.
+
+\begin{lemma}\label{local}
+With conditional probability $1-o(1)$, for \emph{every} such $x$ there is a
+collection of disjoint paths covering the remaining $Z$, with some ends incident to
+jumps as above and all other ends marked. Write $d$ for the total number of sites,
+hence also the number of jumps used. Then $0\le d\le2$. We may arrange that
+\begin{itemize}\tinylist
+\item there are six ordinary $R$-ends and $8-d$ ordinary $L$-ends on $Z$,
+\item no path in $Z$ joins two jumps, and
+\item at least one path joins an ordinary $R$-end to an ordinary $L$-end.
+\end{itemize}
+
+The mirror assertion holds for a hole of colour $L$.
+\end{lemma}
+This is a path cover internal to $Z$, with the jumps designating incidences at its
+ends. Ordinary ends are marked vertices using ordinary links in the final circuit. We
+prove the lemma in the next two sections.
+
+\section{Reaching a jump by rotations}\label{rotate}
+For a hole on $Z$, the cycle minus the hole is a path with two free $L$-ends. For a
+padded hole the jump from $l_i$ arrives at an unmarked $R$ of $Z$. Cut one of its two
+cycle edges, leaving the arriving jump at one end of the resulting path and its
+released $L$-neighbour free. Either choice is available. We try to move each free end
+until it is marked or its matching pair is an admissible jump to a small vertex.
+
+From a free unmarked $L$-end $a$, first orient its path from $a$ and any other path
+from its lower-numbered end, using fixed vertex numbers. Then query its matching
+partner. If the answer is an unmarked $R$-vertex $t$ interior to the same path, add
+$at$ and remove the edge at $t$ toward $a$. This reverses a path segment and releases
+a new free $L$-end. If $t$ is interior to a second path, add $at$ and remove the edge
+at $t$ toward the first vertex of that orientation. This still gives two paths. We
+call both operations rotations. On normal steps $t$ has both original cycle
+neighbours. We specify the few exceptions below.
+
+Throughout an attempt keep a protected list including the hole, all endpoints of
+revealed matching edges, both neighbours of every revealed pivot, all sites of edits
+to the original cycle and the current path ends. Call a fresh query \emph{near} if
+its answer is a forbidden small target or is a pivot within cycle distance
+\[
+                        P=100\lceil m/w\rceil+100
+\]
+of a protected vertex on $Z$. Use the list just before the query. We may add the
+reservations described in \sect{retry}. A near event interrupts an ordinary attempt.
+Use one shared budget of near events for both starts at a deletion. In particular an
+ordinary rotation that continues always has an intact pivot and releases a marked or
+fresh end. The free end is allowed to be protected. For the following estimate the
+total number of queries and protected vertices is at most $L^{C+8}$. Here $C\ge10$ is
+a fixed constant chosen below. All tie-breaking uses fixed vertex orders and the
+exposed history.
+
+\begin{lemma}\label{block}
+For some $C=C(c)\ge10$, at the start of an ordinary block after the compulsory
+initial queries and the current reserved move, from any feasible history with a fresh
+unmarked free end $a$, the chance to stop or encounter a near event within $k+1$
+further fresh queries, $k=\lceil\log_2 L\rceil$, is at least $L^{-C}$. The history
+records all already exposed pairs, also those of an abandoned attempt. Decisions up
+to that point depend only on them. Thus the remaining law is uniform among consistent
+safe matchings.
+\end{lemma}
+\begin{proof}
+The challenge is that the set of possible small targets has only $J=o(m)$ vertices,
+whereas a ball may have size proportional to $m$. We force a trajectory of $k$
+rotations followed by an exit using switches. We control balls at increasing radii
+during the trajectory.
+
+Fix a source matching $M$ consistent with the history. We prescribe new pairs
+\[
+              a_{i-1}t_i\quad (1\le i\le k+1),\qquad a_0=a,
+\]
+where $t_1,\ldots,t_k$ are pivots on $Z$, $a_i$ the neighbour released at pivot
+$t_i$, and $t_{k+1}$ an admissible small vertex. Each pair will use two previously
+untouched, distinct original pairs of $M$. In the partial graph $G_i$ erase the two
+old pairs at step $i$ and insert just the new prescribed pair, starting with the full
+graph $G_0$ of $M$. Leave the displaced partners unmatched for now.
+
+Let $S$ be all $J$ small targets of colour $R$, and let $r_i=h-3-2(k-i)$. For an
+untouched vertex $v$ write $e(v)$ for its original matching edge in $M$. Untouched
+means its original pair has not been used in any prescribed change. We maintain that
+$a_i$ is untouched. Let $X_i$ be the number of untouched $s\in S$ within distance
+$r_i$ of $a_i$ in
+\[
+                           G_i-\{e(a_i),e(s)\}.
+\]
+This is a separate test for each target, removing precisely the edges that would have
+to go if that pair were forced next. If deletions coincide just remove the edge once.
+Initially $X_0=O(2^h/4^k)=o(J)$, even ignoring both deletions.
+
+At step $i\le k$, start with unmarked candidate pivots whose original matching pairs
+are untouched and unexposed. Discard pivots $t$ within distance $h-3$ of $a_{i-1}$ in
+$G_{i-1}-\{e(a_{i-1}),e(t)\}$. This costs at most $D_*$ candidates by the first and
+last edge test of \sect{switch}. Avoid near events and marked vertices at the pivot
+or either neighbour. Avoid already touched or exposed original pairs at any of these
+three vertices, and the old pair of $a_{i-1}$. These additional exclusions cost
+$O(w+L^{C+8}P+k)=o(m)$. The old matching cannot pair $t$ to either neighbour because
+those edges are on the cycle. Thus the released neighbour $z(t)$ still has its
+original pair available for the next step.
+
+\subhead{Counting possible final steps of a short path}
+For each remaining candidate $t$, let $Y(t)$ count untouched small targets $s$ at
+distance at most $r_i$ from $z(t)$ in
+\[
+                 G_{i-1}-\{e(a_{i-1}),e(t),e(z(t)),e(s)\}.
+\]
+We claim
+\[
+                 \begin{aligned}\sum_t Y(t)
+                  &\le J\left(2+\sum_{3\le j\le r_i,\ j\ \text{odd}}2^{j-1}\right)
+                  \le J\big(\tfrac23\,2^{r_i}+2\big)
+                  \\
+                  &\le (3\beta/4)mJ\,4^{i-k}.\end{aligned}           \tag{4}\label{eq4}
+\]
+For the last inequality use $2^h/m\le 16/c+o(1)<9\beta$ with fixed slack and
+$4^k=O(L^2)$. The saving comes from the last edge.
+
+Freeze both path orientations before considering the candidates, using just one
+orientation when there is only one path. For each fixed $s$, count paths in reverse
+from $s$. The map $t\mapsto z(t)$ is injective since it takes predecessors in fixed
+path orders, starting at the free end on its own path. At distance one there are at
+most two choices. For an odd length $j\ge3$, count prefixes of length $j-1$ in the
+common graph $G_{i-1}-e(s)$. There are at most $2^{j-1}$, since $s$ now has degree
+two. Fix one such prefix ending at $u$. The last edge to $z(t)$ must be a cycle edge.
+If the prefix arrived via a cycle edge, at most one such continuation is possible by
+nonbacktracking. If it arrived via a matching edge, suppose both cycle neighbours of
+$u$ could qualify. Each qualifying neighbour is next to its candidate pivot, which is
+far on the cycle from every path edit and end. Thus $u$ lies on $Z$ in an intact
+segment, with both its original cycle edges in the current covering path. One of
+these neighbours is the predecessor of $u$ in that path's fixed order. Its candidate
+pivot must be $u$ itself, by uniqueness of the successor. The incoming matching edge
+at $u$ is then exactly $e(t)$, deleted in this candidate's test, a contradiction. So
+at most one qualifying extension exists in all cases. This proves \eqref{eq4}.
+
+Impose $Y(t)\le\theta J\,4^{i-k}$. This leaves at least
+\[
+        \big(1-\beta-3\beta/(4\theta)-o(1)\big)m
+\]
+pivots. Choose $t_i$ and simulate the rotation to determine $a_i=z(t_i)$. Insert the
+forced edge after erasing the old pairs. It is safe by the pivot test and parity.
+
+A shortest path counted by $X_i$ avoiding the new edge is charged to $Y(t_i)$. If it
+uses that edge from $t_i$ to $a_{i-1}$, at least two steps are spent, leaving a path
+counted by $X_{i-1}$ since $r_{i-1}=r_i-2$. The reverse crossing is impossible on a
+shortest path since $a_i$ is already adjacent to $t_i$ in the ambient graph, even
+after the path rotation cuts this cycle edge. All target deletions in the earlier
+test are respected by the suffix, and the untouched set only shrinks. Hence
+\[
+                 X_i\le X_{i-1}+\theta J\,4^{i-k},\qquad
+                 X_k\le (4\theta/3+o(1))J .
+\]
+Choose $t_{k+1}\in S$ outside this last test, excluding also forbidden small targets,
+touched and exposed pairs and the old mate of $a_k$. At least $(1-4\theta/3-o(1))J$
+choices remain. The final forced pair is safe by definition of $X_k$. The simulated
+trajectory is the one that will be seen in any resulting completion, with no earlier
+stop.
+
+For each step write the erased pairs as $u x,y t$, with $ut$ the forced pair. Restore
+all displaced vertices, in step order. For the current $y,x$ choose an untouched,
+unexposed internal original pair $bd$ (both ends on $Z$), passing the two-pair tests
+of Lemma~\ref{switches} with unmatched ends $y,x$ in the current graph. At least
+$(1-2\beta-o(1))m$ choices remain by \eqref{eq3} and $J=o(m)$. Replace $bd$ by
+$bx,yd$. This is the safe switch of Lemma~\ref{switches} and neither pair is
+small-to-small. In particular $bd$ is still an original matching edge, so a short
+alternative path between its ends is excluded by safety in the current partial graph.
+The construction never changes a forced pair or any prior exposure.
+
+Given the output and the history, read the forced trajectory by applying the
+deterministic rules, then guess $y,b$ at each step, at most $q^{2(k+1)}$ choices in
+total. Their new partners give $d,x$, so all the old pairs, including the selected
+buffers, are recovered. Choose $\epsilon>0$ below all three positive fractions left
+for pivots, targets and restoration pairs. Dividing the forward count by this inverse
+bound gives conditional probability at least
+\[
+          \frac{(\epsilon m)^k(\epsilon J)(\epsilon m)^{k+1}}
+               {q^{2(k+1)}}\ge L^{-C}
+\]
+for a sufficiently large fixed $C$, since $q/m=1+O(1/L)$ and $J/m=\Theta(1/L)$. There
+is no circular choice here. The three limiting fractions hold for every fixed
+polynomial history cap, so we choose $\epsilon$, then $C$, then the threshold on $n$.
+\end{proof}
+
+\section{One retry for each deletion}\label{retry}
+The following details ensure that close encounters cost two rare answers before they
+can spoil a deletion.
+
+\subhead{Hole on $Z$}
+Reserve the two starts and prefixes of length $\lfloor P/4\rfloor$ from them on the
+initial path. Each prefix contains a marked pair edge strictly inside it and away
+from its first and last two edges. Protect the prefixes. Query the matching partners
+of both unmarked starts before moving either, protecting each answer and, for a
+pivot, both its cycle neighbours. A small answer is an immediate exit. Charge a near
+event for an initial pivot close to a protected site, but \emph{use} its ordinary
+first move even if near. This is legal. Girth at least eight on the cycle and its
+chords excludes an initial pivot equal to the hole or adjacent on the cycle to either
+start. Two different initial pivots cannot share a cycle neighbour, since the two
+chords, the two-edge path through the hole, and the common neighbour give a cycle of
+length six (or a shorter violation). The two pairs of reserved neighbours therefore
+do not interfere, even in the near case. Routine use of a reserved initial pivot is
+not a new query.
+
+Handle the starts in order. For a start not already stopped, make the ordinary
+reserved move, then fresh rotations until an exit. If a second near event occurs
+anywhere in this experiment, declare failure. If the \emph{first} near event is at a
+noninitial fresh query, revert the current start's whole attempt, retaining every
+exposure. Before that start's first move we had a single path with that start $e$ at
+an end. Its original prefix is intact. Indeed all earlier pivots were far from both
+prefixes, and the other start, if processed, was moved from the other end. The
+reserved first pivot $t$ lies beyond a marked pair edge $b'd'$ in that prefix. Write
+the path in order as
+\[
+                 e\ \cdots\ b'-d'\ \cdots\ t-z\ \cdots\ f .
+\]
+Cut $b'd'$, add $et$ and cut $tz$ \emph{away} from $e$. This gives one path from $b'$
+to $d'$ and another from $z$ to $f$. The new start $z$ is the other reserved
+neighbour. It is marked or has a fresh partner. Earlier clean steps could not use
+this protected neighbour, and the failed query exposed a partner of a different
+$L$-end. Its answer has colour $R$, so cannot be $z$. Resume with ordinary moves on
+the two paths. If the other original start is pending its reserved pivot still has
+its two original neighbours. Use the two-path rule if that pivot is now on the other
+path. No second split is needed.
+
+\subhead{Padded hole}
+First expose $l_i$'s jump into $Z$. Protect its arrival and both neighbours. Start by
+releasing one neighbour and on a first near event retry from the other, reverting the
+entire attempt but retaining the exposures. There is no split. Once again the
+alternative is marked or fresh because the two neighbours are different and the
+failed answer is an $R$. An inadmissible jump answer counts as near. There are at
+most two forbidden small targets. With this convention any two sites in a layer give
+distinct fixed indices and all the prescribed local cuts exist.
+
+\subhead{Probability}
+For each attempt after any reserved move allow $\lceil L^{C+2}\rceil$ blocks. The
+chance of exhausting them without an exit or near event is at most $e^{-L^2}$ by
+\sect{rotate}, including after a retry. There are at most three attempts per
+deletion. The experiment uses at most $K=O(L^{C+2}\log L)$ queries. The list has size
+$O(K+P)$. At each fresh query \eqref{eq2} bounds the conditional chance of a near
+event by $O((K+P)P/m)$. This includes initial queries, with the padded arrival simply
+accepted. Condition successively at any two query times, padding by null steps at the
+end. The failure probability per deletion is at most
+\[
+         3e^{-L^2}+O\big(K^2 (K+P)^2P^2/m^2\big)=o(1/n).
+\]
+This uses $P=O(L^2)$, and all the history bounds of \sect{rotate} hold for
+sufficiently large $n$. Each deletion experiment uses the original uniform law,
+conditioning only on its own transcript. A union bound suffices over the vertices of
+$Z$ and all assigned padded layers. The same argument works with colours reversed and
+indices reversed around the rings. In those coordinates the active index $i$ becomes
+$-i$, and the inserted index $i$ becomes $-i-1$. The near-uniform spacing of the
+active pairs is preserved, with reflected floors becoming ceilings.
+
+\subhead{Adding ordinary ends}
+Before further cuts there is one path, or two after a split. Every end is marked or
+incident with a jump. If two jump ends belong to one path, we need an intact marked
+pair edge between them. With one path this follows from the number of untouched
+edges. In the split case all initial and subsequently used pivots were far at their
+first exposure, apart from the single failed query whose edge was discarded. In
+particular the two initial pivots, if present, were far from the reserved prefixes
+and from each other. The free end $z$ after splitting has an intact original cycle
+arc of length at least $\lfloor P/3\rfloor$ leaving it away from $t$. The same holds
+immediately after each further rotation, since its pivot is far from earlier changed
+sites. This applies also to a pending reserved move, as all subsequent fresh pivots
+avoided its protected neighbourhood. Future rotations cannot cut this arc while that
+endpoint stays fixed, since its location is protected. Thus a path with two jump ends
+after a split contains such an intact arc at least at the end finished on or after
+the retry. It contains a marked pair away from the ends. Cut one such pair to
+separate the jump ends if needed.
+
+Each additional cut at an intact marked pair creates one ordinary end of each colour.
+There is at most one ordinary $R$-end initially (from the split), since the arrival
+in the padded-hole case is a jump end. Bring the ordinary $R$-count to six, avoiding
+the existing ends. Make at least two of these cuts on the same long unaltered cycle
+segment, with no cut between them, ensuring an ordinary $R$-to-$L$ path. This is
+possible because all changes so far have disturbed only polynomially many cycle edges
+in $L$, whereas $w$ is larger than every such polynomial. The ordinary $L$-count is
+$8-d$. In the large-hole case two $L$-starts remained of that colour, $d$ of them
+using jumps. In the padded-hole case one jump arrived and $d-1$ of the single free
+$L$-end used a jump. This proves Lemma~\ref{local}.
+
+\section{Closing the cover outside the large cycle}\label{outside}
+It remains to treat a hole off the ordinary layers in the two-deletion problem of
+Lemma~\ref{ring}. Consider now a nonordinary hole. Reverse the layer direction and
+interchange colours if necessary, so the hole is of colour $R$ and the root lacks
+$L_j$. Apply Lemma~\ref{local} at the relevant large cycle $Z$. In layer order
+starting just after $Z$, reserve universal strips adjacent to both ends of the
+remaining linear sequence. Indeed the nearest $b$ whole units on each side contain no
+assigned site, no root and no other large cycle. Extend to $Z$ by fixed cuts on the
+partial units. The strips are universal also in reverse, by reversing their paths.
+Between these two strips lies a linear sequence containing the root, zero to two
+sites and otherwise intact layers. We show how to route here. The input to this
+sequence has size $8-d$ and the output size six. Both their index sets can be chosen
+freely because of the two strips. The labels of the paths at these boundaries will be
+assigned last.
+
+At every intact layer the first cut transports the index \emph{set} unchanged before
+applying the outgoing link. At an ordinary layer the second cut may instead shift it
+by one. We do not assume that the actual path correspondence is this set permutation.
+
+\subhead{Site layers}
+Carry out the cuts of \sect{large}, including the removal of any padded hole. For
+incoming ordinary indices $I$, use the cuts $L_iR_i$ for $i\in I$. The only
+restriction is that $I$ avoid the fixed index set $F$ of the sites in that layer. The
+set of ordinary outputs is $I\cup F$, increasing size by the number of sites. This
+holds also for two sites in one layer. For a missing $R_i$ the forbidden index $i$
+accounts for its missing input. For a missing $r_i$ the fixed output at $i+1$
+accounts for the other neighbour. In the case of a cut $r_tL_{t+1}$ the output at
+$t+1$ is fixed. These edges and vertices are all distinct as required by
+\sect{large}. No two ordinary inputs are joined by a local path. In forward cycle
+order every ordinary input starts just after an $L_iR_i$ cut, and no ordinary input
+is a final end of a segment. The statement holds even if a segment ends at a jump. A
+path here may join two jumps. For example, a missing $R_i$ and a cut at $r_iL_{i+1}$
+can leave the path $l_ir_i$. The restriction in Lemma~\ref{local} concerns only $Z$.
+
+\subhead{Root}
+Suppose $u$ sites precede $B$ and $v=d-u$ follow. It takes $s=8-v\ge6$ inputs and
+must give $s-2$ outputs. The two required inputs are $R_j,R_{j-1}$. In path order on
+the damaged root list the $s$ input indices as
+\[
+                      j,\ p_1,\ldots,p_{s-2},\ j-1 .
+\]
+We may choose \emph{any consecutive pair in this list} to be joined, with every other
+input joined to an output. For the pair in positions $a,a+1$ (positions start at
+zero), cut $L_{p_i}R_{p_i}$ for $1\le i\le a$ and $R_{p_i}L_{p_i+1}$ for $a<i\le
+s-2$. This cuts before each earlier auxiliary input and after each later one. The
+consecutive pair lies on the unique input-to-input segment. All other segments go
+through, and the output from each auxiliary cut has index $p_i$ or $p_i+1$. The cuts
+are disjoint, since the orientations change only from before to after in path order.
+
+\subhead{Consistent choices of index sets}
+Fix the ordinary cut rules and hence the permutations of sets on intact runs, subject
+to the following choices. Between any two distinct padded layers there are at least
+two intact ordinary layers unless the root intervenes, and there are at least two
+between the root and the closest padded layer on either side. If two sites occur in
+distinct layers on the same side of the root, choose a shift between them so the
+first injected index does not arrive at the second fixed index. A single available
+ordinary layer suffices, as the two choices give distinct final indices under the
+remaining fixed permutations. In a common layer the fixed indices are already
+distinct.
+
+Consequently the $u$ injections before the root prescribe $u$ distinct required input
+indices there. To supply all earlier layers, it suffices for the root input set to
+contain these indices. Work backwards using the fixed permutations, removing each
+injection at its layer. Similarly the $v$ injections after the root forbid $v$
+distinct root \emph{output} indices, found by taking inverse images under the
+intervening set permutations. Avoiding these is sufficient by forward propagation.
+When $u=v=1$, let $p$ be the single required index transported from before the root.
+Choose ordinary cuts between the root and the later site so the forbidden output is
+neither $p$ nor $p+1$. Two intact ordinary layers suffice. In reverse, a set of
+possible positions $A$ goes through a permutation and then the choice of shift gives
+$A\cup(A-1)$ in the permuted coordinates. This increases size by at least one unless
+already full. There are at least three possible inverse images.
+
+Now include $j,j-1$ and all earlier required indices in the root set, with overlaps
+counted once. Fill to $s$ distinct indices, excluding for each additional $p_i$ both
+possibilities that $p_i$ or $p_i+1$ is forbidden. At most four labels are excluded
+and $w$ is large. Already required auxiliary indices obey this rule by the preceding
+mixed case or because there are no later sites. Hence \emph{every} consecutive root
+pairing remains available. The earlier and later parts of the sequence are now
+feasible. The largest ordinary path count is eight.
+
+\subhead{Connectivity}
+Temporarily regard all jump ends and both strip boundaries as loose terminals. Before
+the root, no layer pairs two ordinary inputs. Starting at the first boundary this
+precludes a circuit, by adding layers in order. The existing paths may pair some of
+the arriving root inputs to each other, giving a partial matching on those inputs. Of
+the first two consecutive pairs in the root list at least one is absent from this
+matching, since they meet. Use such a pair. This cannot close a circuit, and the
+later layers again have no input-to-input pair. Thus the middle part consists
+entirely of paths.
+
+On $Z$ no path joins two jumps. Therefore connecting the jumps still cannot create a
+circuit disjoint from the two boundary strips. Now use any bijections across the two
+strips, giving covering circuits. Some circuit meets both strips, by the ordinary
+through path on $Z$. If two circuits use the same strip, interchange two destinations
+there, one from each circuit, and realise the new bijection with a fresh spanning
+cover of the strip. This joins those circuits and does not affect the other pairings.
+Continue until there is one circuit. This proves flexibility after deleting the
+chosen root pair. All paths used span their respective layers and no unused jumps or
+chords need to be traversed.
+
+\subhead{Counting the arrays}
+There are eight final pools. For every fixed previous history Lemma~\ref{local} and
+\eqref{eq1} give at least $q!\exp(-O(q))$ successful choices in the current pool,
+using \eqref{eq3} and $J=o(m)$. Success depends only on available edges of this pool,
+the layer cycles and the already fixed ordinary links. Later choices leave it intact.
+Thus the logarithm of the number of arrays is at least
+\[
+            \sum q\log q-O(n)=\tfrac n2\log n-O(n).
+\]
+Indeed $q\sim n/16$ and $\sum q=n/2-2-r-528bw$, since the ordinary links use
+$4\cdot12b\cdot11w$ vertices of each colour. We need only one successful array of
+ordinary links and $bw=O(n/L)$. There are $O(L)$ layers. Lemma~\ref{decode} therefore
+costs $O(n)$ in the logarithm and completes the proof of the first assertion of
+Theorem~\ref{main}.
+
+\begin{corollary}\label{piece}
+Fix $\alpha>8/9$. For sufficiently large even $s$, uniformly for $g\ge6$ and
+$s\ge\alpha\,2^H$, there are at least $\exp((s/2)\log s-O_\alpha(s))$ nonisomorphic
+flexible pieces of order $s$ with girth at least $g$ and all port distances at least
+$g-4$. For even $g$ they have girth $g$. For odd $g$ they have a $02$ path of length
+$g-4$.
+\end{corollary}
+\begin{proof}
+Use one ring with the parameters above at scale $n=4s+8$ and $c=4\alpha$. Distribute
+$s/2+1-144bw$ as evenly as possible over its two large cycles. This gives $m\sim s/4$
+as required and exactly $s$ vertices after removal. The two final pools have combined
+size $s/2+1-132bw$. The same estimates apply, and the decoding argument needs only
+the four port names, one restored pair, the edge colouring and the ordered cycles.
+Thus it costs $O(s)$ in the logarithm even when the ports are forgotten.
+\end{proof}
+
+\section{Routing with one jump}\label{pads}
+For the wider range of girths we use no enlarged cycles. A unit now consists of one
+ordinary layer followed by $d\ge1$ padded layers. Form a cyclic list of at least four
+blocks of whole units, optionally prepending one or two more ordinary layers to block
+zero. The first layer of block zero is the root. Require every block, omitting the
+root if present, to be universal through size three. Match the inserted $l$'s to the
+inserted $r$'s by \emph{jumps}. The block rule requires the two ends to be in
+different, nonadjacent blocks.
+
+\begin{lemma}\label{junction}
+Deleting any adjacent pair $L_a,R_a$ from the root gives a flexible piece.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{ring} it remains to treat a hole in a padded layer.
+
+Call this hole $x$. Reverse direction and interchange colours if needed, so $x$ is an
+$R$ or $r$ and the other hole is an $L_j$ of the root. This symmetry takes active
+index $i$ to $-i$, inserted index $i$ to $-i-1$, with colours swapped. Both ordinary
+rules reverse to allowed rules and the padded first rule reverses to itself.
+Universality thus reverses, with boundary links moved to the other end. The argument
+needs the same distinguished sets of layers in reverse order, omitting the root. In
+particular the part of block zero outside the root is now at the end.
+
+Exactly one neighbour of $x$ on its layer cycle is inserted, say $l_s$, the other is
+an active $L_f$. Use the jump from $l_s$ to some $r_t$, and no other jump. There are
+three special layers. Starting at the root $B$, call the other two $P,Q$ in the order
+encountered, irrespective of which has the hole. Use the following numbers of
+ordinary paths across the three intervals, excluding the special layers.
+\[
+                     B\xrightarrow{1}P\xrightarrow{2}Q\xrightarrow{3}B .
+\]
+An empty interval means a link. The middle interval contains a whole universal block.
+At least one of the other two intervals also contains such a block. Indeed the blocks
+of $P,Q$ are separated by at least one intervening block in both directions. On the
+arc through the root, if the only intervening block is zero and neither endpoint lies
+in it, its entire nonroot part is on one side of the root. If an endpoint is in block
+zero, some other intervening block occurs. This argument holds after reversal too.
+
+Here are the cuts and the resulting connections. Each endpoint at a special layer is
+an incidence of an ordinary path or of the chosen jump.
+\begin{itemize}\tinylist
+\item In the layer with the hole use the two exposed neighbours and cut $L_iR_i$ at $s'$
+distinct auxiliary indices other than $f$, where $s'=1$ at $P$ and $s'=2$ at $Q$. If
+$x=R_i$ then $f=i$, so no cut hits the hole. This gives $s'$ ordinary inputs, $s'+1$
+ordinary outputs (one fixed at $f$), and a jump endpoint.
+\item In the layer receiving the jump cut $r_tL_{t+1}$, fixing output $f=t+1$, and cut
+$L_iR_i$ at $s'$ distinct indices other than $f$. This gives exactly the same counts.
+\item In either of these layers there are two possible patterns. The jump end is paired with
+an ordinary output, or two ordinary outputs are paired together and the jump end is
+paired with an ordinary input. All other paths go from ordinary inputs to ordinary
+outputs. To see it, read the path before the auxiliary cuts in cycle order. Its two
+ends are the jump end and the fixed output in some order. For a missing $R_i$ the
+jump is the initial end, for a missing $r_i$ it is the final end. The receiving layer
+has the jump at the final end. The cuts are all in the order $L_i,R_i$, so the first
+end goes to the first auxiliary output, the last auxiliary input to the last end, and
+all intervening paths go through. In particular at least one ordinary input goes
+through at $Q$.
+\item In $B$ the two exposed inputs are $R_j,R_{j-1}$. For any third input $R_p$
+distinct from these, cut either $L_pR_p$ or $R_pL_{p+1}$. One fixed input goes to the
+sole output, the other to $R_p$. The choice interchanges which fixed input goes
+through.
+\end{itemize}
+
+Distinguish one output $q_0$ at $Q$. If two outputs are paired there, take the third.
+Otherwise take the output paired with the jump. Choose the through input at the root
+to avoid the image of $q_0$. There are two cases.
+
+\begin{enumerate}\tinylist
+\item If the three-path interval is universal, take first-rule cuts on the one-path interval.
+Choose the first root cut at a free index $p$ so that the arriving input at $P$
+avoids its fixed output index. At most three indices are excluded, by bijectivity.
+Choose any two legal auxiliary indices at $Q$. The three-path interval can send
+either of the two other outputs to the through input at the root.
+\item Otherwise use first-rule cuts on the three-path interval. Its map of \emph{sets} is a
+fixed index permutation, even though its path correspondence can differ. Choose the
+three output indices at $Q$ to include its fixed index and the inverse images of both
+fixed root inputs, filling to three if needed. The other two output indices at $Q$
+serve as its auxiliary indices. Now inspect the \emph{actual path correspondence} to
+the root. The two choices for the root through input allow us to avoid the image of
+$q_0$. Take any legal auxiliary index at $P$, since the one-path interval is
+universal.
+
+\end{enumerate}
+Trace back from the sole input at $P$ through the root. If two outputs are paired at
+$Q$, this trace uses the paired outputs, then the pair at the root, then $q_0$,
+ending at an ordinary input of $Q$. The jump leads to its other input. If no outputs
+are paired there, the trace goes directly to one ordinary input, and the jump reaches
+the other via the root pair. Either way all paths outside $P$ and the middle interval
+have been accounted for, with no closed component. The two local paths in $P$ now
+either both go through to the middle interval, or one joins its two starts and the
+other joins its two finishes. In the first case choose the bijection across the
+universal middle interval joining the two paths into one circuit. In the second case
+either bijection works.
+
+\end{proof}
+
+\subhead{Rounding the widths}
+In both remaining constructions we use two rings of each of two types. Their
+half-orders are $tm$ with coprime coefficients $t=A,C$, $A<C$. Start each width at
+$\lfloor S/(4t)\rfloor-C$. The remainder $S-\sum tm$ is at least $AC$. Choose $0\le
+x<C$ so that $Ax$ represents the remainder modulo $C$. The rest is a nonnegative
+multiple $Cy$. Increase one width of each type by $x,y$, respectively. This realises
+exactly $S$ with every width at least $n/(8t)-C-2$. All starting widths below are
+positive.
+
+\section{An even-power estimate for directed edges}\label{walk}
+With many jumps in place, the forbidden partners of a left vertex and of a right
+vertex together may cover the matching. We need a lower bound on the number of
+exchanges across a cut. It will come from a quadratic inequality which needs no
+hypothesis on the spectral gap.
+
+\begin{lemma}\label{even}
+Consider any cubic multigraph without loops, distinguishing edge occurrences. Use
+counting inner product on the real functions of directed edges. Write $R$ for
+reversal, $Q$ for the orthogonal projection subtracting the mean on each triple with
+common tail, and $C=I-3Q/2$. Thus $C$ averages over the other two edges in the
+triple. The nonbacktracking operator on functions is $P=RC$, and $P^*=CR$. It is a
+contraction. For every integer $k\ge0$ and real $f$,
+\[
+            \langle f,P^{2k} f\rangle\ge -\frac{42}{k+1}\|f\|^2.       \tag{5}\label{eq5}
+\]
+\end{lemma}
+\begin{proof} Write $Q'=RQR$ and $C'=RCR$. The identities $I-P^*P=3Q/4$ and $I-PP^*=3Q'/4$ give
+\[
+ \sum_{i\ge0}\|QP^i x\|^2\le\tfrac43\|x\|^2,\qquad
+ \sum_{i\ge0}\|Q'(P^*)^i y\|^2\le\tfrac43\|y\|^2 .
+\]
+Set $D=I-P^2=\tfrac32(Q+Q'C)$. For $a=P^i x$, $b=(P^*)^{k-i}y$ the quantity $\langle
+b,Da\rangle=\langle y,DP^k x\rangle$ is independent of $i$. Its absolute value is at
+most
+\[
+   \tfrac32\left[(\|Q'P^*b\|+\tfrac32\|Q'b\|)\|Qa\|
+                          +\|Q'b\|\|QPa\|\right].
+\]
+Indeed $\|Q'C a\|=\|QP a\|$, and $\|Q b\|\le\|QC'b\|+\tfrac32\|Q'b\|=\|Q'P^*
+b\|+\tfrac32\|Q'b\|$. Sum over $0\le i\le k$ and use Cauchy--Schwarz on each product.
+This yields $\|DP^k\|\le7/(k+1)$.
+
+For $z=P^k x$ we have
+\[
+  \tfrac34\|Qz\|^2\le\|z\|^2-\|P^2z\|^2\le 2\|x\|\|Dz\|.
+\]
+Thus $\|Q P^k\|^2\le 56/(3(k+1))$. Since $CP=P^*C$, the difference $(P^*)^k-P^k$
+equals $(P^*)^k(I-C)-(I-C)P^k$ and has norm at most $3\|Q P^k\|$. Apply $4\langle
+u,v\rangle=\|u+v\|^2-\|u-v\|^2$ to $u=(P^*)^k f, v=P^k f$ to obtain \eqref{eq5}.
+\end{proof}
+If the graph is bipartite with $W$ vertices per colour, and $X$ consists of edges
+oriented from the second colour to the first, then
+\[
+ \langle 1_X,P^{2k}1_X\rangle
+ \ge \frac{|X|^2}{3W}-\frac{42|X|}{k+1}.                       \tag{6}\label{eq6}
+\]
+Subtract the mean on those $3W$ directed edges and apply \eqref{eq5}. That
+orientation class is invariant under two steps and the uniform measure is stationary
+there.
+
+\section{A matching across distant blocks}\label{long}
+We prove Theorem~\ref{explicit}(ii) and the second bound of Theorem~\ref{main}.
+Assume the hypotheses of Theorem~\ref{explicit}(ii). Take $h$ greatest even with
+$n\ge(8/9)(1+\eta)2^h$, so $h\ge H$ and $L-2<h\le L+1$. Define
+\[
+\begin{aligned}
+ \delta&=\eta^2/4096,&s&=\lceil\log_2(1/\delta)\rceil,&K&=5s+2,\\
+ B&=2^{s+2},&b&=\lceil42L\rceil,&w&=Bb,\\
+ d&=2^{K+s+6}\lceil\log_2 L\rceil.
+\end{aligned}
+\]
+Take $B$ blocks of $b$ units with $d$ padded layers per unit. Use $e=1$ or $2$ extra
+ordinary layers as in \sect{pads}, so the first two layers are ordinary. Plant as in
+\sect{exact}. In each ring put
+\[
+ t=(2d+1)w+e,\qquad W=tm,\qquad J=dwm .
+\]
+The two coefficients are consecutive. Apply the rounding of \sect{pads}. We have
+\[
+  m\ge (1-\delta)n/(8t),\qquad
+  J/(3W)\ge(1-\delta)/6,\qquad
+  J\ge(1-2\delta)n/16\ge 2^h/32 .                                  \tag{7}\label{eq7}
+\]
+Indeed $L\ge2^{27}$, $\delta L\ge512$, $2^s\le L$ and $t\le L^{10}$, using
+$3\cdot43\cdot2^{10}\lceil\log_2 L\rceil+2<L^2$. Thus $8C(C+2)<\delta 2^L$ for the
+larger coefficient $C$. In fact $2J/W=1-(w+e)/t\ge1-\delta$ by $d\ge2/\delta$ and
+$w\ge2$. This gives the remaining bounds by the hypothesis on $h$.
+
+\subhead{Ordinary links}
+Before jumps are added there are at most three consecutive ordinary layers. Complete
+the ordinary links arbitrarily for this estimate. From every directed edge there are
+at most 255 nonbacktracking continuations in eight steps. Indeed from an ordinary
+layer take a link as soon as possible, continuing in the same layer direction after
+each crossing by taking one internal step. At most three crossings and six steps
+reach a padded layer. The next step can hit an inserted vertex, giving a missing
+branch by depth eight. If starting in a padded layer, an inserted vertex is reached
+in at most two steps, also when the incoming edge came from an inserted vertex. At an
+inserted vertex the deficit is immediate. Thus from any start, allowing three first
+choices, a ball of radius $h$ has size at most
+\[
+               4\cdot2^h(255/256)^{\lfloor(h-1)/8\rfloor}< m/100 .
+\]
+For the sum, use $3\cdot2^{j-1}(255/256)^{\lfloor(j-1)/8\rfloor}$ at positive length
+$j$, and sum backwards with ratio at most $128/255$. The exponential factor is at
+most $2^{-(L-14)/2048}$ and $(L-14)/2048>10\log_2 L+16$ from $2^{27}$ onwards. Hence
+$11(2D+2^{h/2}+7)<m$ for ordinary links, including the link with two prescribed
+pairs. Lemma~\ref{switches} gives at least $m!\exp(-O(m))$ choices per link,
+absorbing those two pairs.
+
+Choose the links successively and uniformly from their safe completions. In each
+block after omitting the root there are at least $b-1$ ordinary layers. At least
+$\lceil60\log m\rceil$ transitions are available, since $(42-60\log 2)L>3$.
+Lemma~\ref{mix} with $(3,1.1)$ bounds failure per block by $3m^9(5/6)^{\lceil60\log
+m\rceil}<3/m$. Since $B\le4L$, simultaneous success has probability above $1/2$. The
+number of successful arrays of ordinary links is therefore at least half the product
+of the per-link lower bounds, by bounding the maximum probability of any one history.
+
+\subhead{The compatibility digraph}
+During construction of the jump matching, take any safe partial matching satisfying
+the block rule and pair all remaining vertices arbitrarily in reserve. Write its $J$
+pairs as $(a_i,b_i)$, inserted left and right vertices. Let $F$ be the real graph so
+far. For estimates only let $F^+$ contain the reserve edges as well. It is cubic
+bipartite, possibly with parallel edges. No girth is assumed of $F^+$. Mark the
+directed jump $b_i\to a_i$ by index $i$.
+
+On the indices draw an arc $i\to j$ if the block rule permits $a_i b_j$ and there is
+no path of length at most $h-3$ in $F$ between these endpoints \emph{starting and
+ending with layer edges}. Self arcs can be included. They will never be used. The
+test ignores an existing jump at either endpoint because it would be removed in an
+exchange.
+
+We will use the following two estimates. Every index has outdegree and indegree at
+least $\eta J/2$. For every partition $X,Y$ of the indices with $|X|,|Y|\ge\eta J/8$,
+there are at least $\eta^2J^2/16$ arcs from $X$ to $Y$.
+
+\subhead{A bound for each row}
+Discard destinations $b_j$ within distance $K+1$ of any ordinary layer in $F^+$.
+There are at most $4wm\cdot3\cdot2^{K+1}<\delta J$ such indices. Call the remaining
+destinations good, forming $G$. Away from ordinary layers, active and inserted
+vertices, denoted $A,I$, have neighbour types $AAI,AII$, respectively. Distinguish an
+internal $II$ edge $U$ from a jump $V$. In state order $AA,AI,IA,U,V$ the pairs of
+successors are
+\[
+         (AA,AI),\quad(U,V),\quad(AA,AA),\quad(IA,V),\quad(IA,U).
+\]
+The stationary weights are $(2,1,1,1,1)/6$. If $M$ averages the two choices in each
+row, direct multiplication gives
+\[
+ 32M^5=\begin{pmatrix}
+ 13&5&6&4&4\\12&8&2&5&5\\10&2&8&6&6\\8&6&5&6&7\\8&6&5&7&6
+ \end{pmatrix}.
+\]
+The column minima sum to $20$. Subtracting the common row mass shows that five steps
+contract the range of any function by a factor at most $1/2$. Thus after $K$
+transitions the probability of ending at a jump is at most $1/6+2^{-s}\le1/6+\delta$
+from any state.
+
+A suffix of $K$ transitions ending at a marked good jump never needs a transition at
+an ordinary layer. At all transition vertices of the suffix the distance to $b_j$ is
+at most $K$, so every such vertex is more than one step from any ordinary layer. The
+bound just obtained therefore applies as an upper bound, dropping any branch at the
+first transition vertex within one step of an ordinary layer. In particular for any
+marked initial edge $i$,
+\[
+                  (P^r1_G)(i)\le1/6+\delta\quad (r\ge K),
+\]
+where indices stand for their marked edges. The same calculation bounds columns with
+the roles of $a,b$ interchanged, reversing each walk and marking the forward jumps
+instead.
+
+A forbidden path of odd length $j$ in $F$ gives a nonbacktracking walk in $F^+$ from
+marked edge $i$ to marked edge $i'$ in $j+1$ transitions. This is why the first and
+last layer edges matter. There are exactly $2^{j+1}$ equally likely walks including
+all possible destinations. For $j<h/2$ all these lengths together cost less than
+$2^{h/2+2}<\delta J$. For longer lengths use
+\[
+ \sum_{j\text{ odd},\ 1\le j\le h-3}2^{j+1}<2^h/3 .
+\]
+The block rule costs $3J/B<\delta J$ per row or column. Hence at most
+\[
+                 3\delta J+(1+6\delta)D_0,
+       \qquad D_0=2^h/18\le\frac{J}{(1-2\delta)(1+\eta)}
+                       \le (1-3\eta/4)J                         \tag{8}\label{eq8}
+\]
+destinations are forbidden. The last inequality follows by multiplying by
+$(1-2\delta)(1+\eta)$ and using $\eta\le1/8$. Since $9\delta<\eta/4$, this proves
+both degree bounds.
+
+\subhead{Across a cut}
+Write $x=|X|/J,\ y=1-x$, $Z=X\cap G$. Discarding bad sources as well as bad
+destinations costs at most $2\delta J^2$ pairs. For $j\ge h/2$, put $2k=j+1$. Then
+$42/(k+1)\le 168/h\le\delta$. Using \eqref{eq6} and $|Z|\ge (x-\delta)J$,
+\[
+\begin{aligned}
+ \langle 1_Z,P^{2k}1_{G\setminus Z}\rangle
+ &\le |Z|\bigl(1/6+2\delta-|Z|/(3W)\bigr)\\
+ &\le xJ(y/6+3\delta).
+\end{aligned}
+\]
+Here $J/(3W)\ge(1-\delta)/6$ by \eqref{eq7}. We use the same good set on both sides
+of this cut. The sum of the walk weights is at most $2^h/3=6D_0\le6J$. Thus the
+$3\delta$ term costs at most $18\delta J^2$. Adding $2\delta J^2$ for the bad indices
+and $\delta J^2$ each for short lengths and block restrictions gives at most
+\[
+             xyJ D_0+22\delta J^2
+\]
+forbidden pairs across the cut. Since $xy\ge\eta/10$, \eqref{eq8} leaves at least
+$(3\eta^2/40-22\delta)J^2\ge\eta^2 J^2/16$ arcs, as claimed.
+
+\subhead{Weighted exchanges}
+Call two indices conflicting if any of their endpoints are within distance $h/2$ in
+$F$, including equality. Each conflicts with at most $6\cdot2^{h/2}\le\delta^2 J$
+indices. This uses $\delta L\ge512$, $h>L-2$ and \eqref{eq7}. The relation includes
+self-conflict. Index all pairs by their left ends. We first give
+an augmentation for an arbitrary unmatched left vertex $u$ tagged by an unused
+right vertex $v$ satisfying $\operatorname{dist}_F(u,v)>h/2$. Pair $u,v$ at a
+reserve index $p$ and complete the reserve pairing deterministically.
+The matched left set need not be an initial interval.
+
+Give each conflict-free directed cycle through $p$, starting there and of length
+$r\ge2$, weight $J^{1-r}$. For some constants $R,\kappa>0$ depending only on $\eta$,
+the cycles of length at most $R$ have total weight at least $\kappa$. Start with the outneighbours of $p$ not conflicting with it, at
+least $\eta J/4$. Until the complement has size less than $\eta J/4$, add all outside
+vertices with at least $\eta^2J/32$ predecessors in the current set, excluding
+conflicts with $p$. At least $\eta^2 J/32$ outside vertices meet the predecessor
+threshold by the cut inequality. Excluding conflicts with $p$ leaves at least $\eta^2
+J/64$ new vertices per round. Thus $R=\lceil64/\eta^2\rceil+3$ suffices. At least
+$\eta J/4$ reached vertices point back to $p$. For each such last vertex trace back
+through strictly earlier rounds. Each noninitial vertex offers at least $\eta^2J/64$
+predecessors even after excluding conflicts with all the at most $R$ vertices already
+used, since $R\delta^2<\eta^2/64$. An initial vertex closes directly to $p$ in the
+backwards search. Each selected vertex other than $p$ contributes a factor $1/J$ to
+the weight. Thus the backwards tree has leaf mass at least
+\[
+                          \kappa=(\eta/4)(\eta^2/64)^R .
+\]
+Distinct branches specify distinct rooted directed cycles.
+
+Use only the segment from $p$ to the next reserve index, possibly $p$ itself.
+Remove real jumps at its internal indices and insert $a_i b_j$ for each step
+$i\to j$. This matches one more left vertex, $u$. All insertions meet the block
+rule. A short cycle using one new edge contradicts the arc test. With at least two
+new edges, consider the intervening old paths. A path joining different indices has
+length above $h/2$ by nonconflict. A path joining the ends of a removed real jump
+has length at least $h-1$ by safety. The only other possibility is a path joining
+$u,v$ if the segment returns to $p$, and this too has length above $h/2$ by the
+tag condition. This proves safety.
+
+\subhead{Inverse weight for a distant tag}
+Fix the resulting matching, the cycle length $r\le R$, and the segment length $1\le
+l\le r$. Guess its $l-1$ internal left ends in order in at most $J^{l-1}$ ways.
+Reading partners in the result, starting at $u$, determines all the removed pairs,
+the old partial matching, and the last newly used right end. If $l=r$, that right end
+is the tag $b$ and the whole cycle is known. Otherwise guess $b$ in at most $J$ ways.
+The old deterministic reserve completion now identifies the index at the end of the
+segment. There are at most $J^{r-l-1}$ ways to name the remaining internal vertices
+before returning to $p$. In either case the number of preimages including tags and
+unused suffixes is at most $J^{r-1}$. Thus the incoming weight per result is at most
+$R^2$ summed over the lengths.
+
+\subhead{Separating the tag}
+Now fix a safe partial jump matching on the first $i$ left vertices and let $a$
+be the next. For \emph{every} unused right vertex $b$, pair $a,b$ in reserve at
+index $p$ and complete the reserve deterministically. No distance assumption
+is made on $a,b$. Choose an outneighbour $q$ of $p$ not conflicting with it,
+giving each choice weight $1/J$. There are at least $\eta J/4$ choices.
+Insert $a b_q$, first removing $a_q b_q$ if it was real. The arc test gives
+safety, since any competing short path would start and end with layer edges.
+
+If $q$ was in reserve we are done. Otherwise $a_q$ is now unmatched and
+$b$ is still unused. They are more than $h/2$ apart in the new graph. Indeed a
+path avoiding $a b_q$ has this property by nonconflict. A path using it must
+first reach $a$ or $b_q$ from $a_q$. The first distance exceeds $h/2$ by
+nonconflict, and the second is at least $h-1$ after removing the real jump.
+Apply the distant-tag augmentation to $u=a_q,v=b$, recomputing the digraph in
+this new state and multiplying the weights. This matches precisely the first
+$i+1$ left vertices.
+
+In the direct case the result determines the old matching by deleting the edge
+at $a$. Guessing $b$ determines the reserve pairing and hence $q$, so the
+incoming weight is at most one. In the other case guess $a_q$ in at most $J$
+ways. The preceding inverse bound recovers the intermediate matching and tag
+with total weight at most $R^2$ for each guess, before the factor $1/J$.
+Moving the partner of $a$ back to $a_q$ recovers the original matching
+uniquely. Thus the incoming weight is at most $1+R^2$ overall. Each source has
+$J-i$ choices of tag, each contributing weight at least $\eta\kappa/4$.
+Consequently the counts $A_i$ satisfy
+\[
+            A_{i+1}\ge (J-i)\frac{\eta\kappa}{4(1+R^2)}A_i .
+\]
+There are therefore at least $J!\exp(-O_\eta(J))$ choices of the jump matching per
+ring.
+
+\subhead{Counting both kinds of matching}
+This completes the graphs of Theorem~\ref{explicit}(ii) by Lemma~\ref{junction} and
+\sect{exact}. Now fix $c>8/9$ and choose a fixed $0<\eta\le1/8$ such that
+$(8/9)(1+\eta)\le c$. For this fixed $\eta$, $w=\Theta_\eta(L)$, $d=\Theta_\eta(\log
+L)$ and the four widths satisfy $m=\Theta_\eta(n/(L\log L))$. There are $O_\eta(L\log
+L)$ layers, so decoding by Lemma~\ref{decode} costs $O_\eta(n)$ in the logarithm.
+
+Each ring contributes $J=dwm$ jump pairs and $W-J$ ordinary pairs. All pools together
+have size $S$. The four jump pools have linear size and sum to $n/4+O_\eta(n/d)$,
+since $W-2J=(w+e)m$. Each ordinary link has logarithmic size
+\[
+       \log m=\log n-\log L-\log\log L+O_\eta(1).
+\]
+Adding the log factorials, only the ordinary pairs incur this loss, and $(n/d)(\log
+L+\log\log L)=O_\eta(n)$. Consequently
+\[
+ \log\HH(n,g)\ge \tfrac n2\log n-
+    \tfrac n4(\log\log n+\log\log\log n)-O_c(n).
+\]
+This proves Theorem~\ref{main}. The ratio $8/9$ comes from comparing $2^h/18$ with
+$n/16$. The argument provides no extremal upper bound at either of the two constants
+in that theorem.
+
+\section{An explicit threshold at the smaller girths}\label{finite}
+We prove Theorem~\ref{explicit}(i), assuming $L\ge64$ and $H\le L-2$. Here a two-pair
+exchange suffices. The issue is to have strong enough walk estimates already at
+$L=64$.
+
+\subhead{Girths four through seven}
+Use only ordinary layers. Take $T=\lceil200L\rceil$ layers in three rings and $T+1$
+in the fourth, with threshold $h=8$. Start each width at $2^{18}$. The remainder
+$S-2^{18}(4T+1)$ exceeds $T(T+1)$ at $L=64$ and thereafter by exponential growth.
+Represent this remainder as $xT+y(T+1)$ with $x,y\ge0$ by choosing $y$ modulo $T$ in
+$[0,T-1]$. Add $x,y$ to one width of each type. Lemma~\ref{switches} applies with
+$D=3\cdot2^8$, and \eqref{eq2} is at most $1.1/m$ after six exposures on an
+unprescribed link. Split the nonroot layers into two nearly equal strips. Each has at
+least $\lceil60\log m\rceil$ internal transitions. By Lemma~\ref{mix} we can make
+both universal. Lemma~\ref{ring} and \sect{exact} finish these cases.
+
+\subhead{Orders for $g\ge8$}
+Set $h=\max(62,H)$ and $b=\lceil42L\rceil$. Thus $h+2\le L$ and $b\ge2688$. Take
+$u=28b+s$, $v=u+1$, choosing $s\in\{0,1,2,3\}$ with $11\nmid u$, $3\nmid v$. At most
+three choices are ruled out. Use two rings with $d=4$ and $u$ units, two with $d=5$
+and $v$ units. In each ring split the units into 28 consecutive blocks of $b$ or
+$b+1$ units. If the number of units is $w$, its full order is $2tm$ where
+$t=(2d+1)w$. The coefficients $A=9u$ and $C=11v$ are coprime. There are no extra
+ordinary layers. Use the padded planting rule of \sect{exact}. With the rounding of
+\sect{pads} we have
+\[
+        n=4+2\sum tm,\qquad
+        n>m\ge \frac{.99n}{8t}\ge
+        M_d(h):=\frac{.99\,2^{h+2}}{8(2d+1)28(42(h+2)+2)}.       \tag{9}\label{eq9}
+\]
+Indeed $t,C\le13000L$ and $8(13000L)(13000L+2)<.01\,2^L$ from 64 onwards, covering
+all roundings. The final inequality uses monotonicity of $2^L/(42L+2)$. In particular
+all widths exceed $10^{12}$ and $m>2h$.
+
+\subhead{Ordinary links}
+For the ordinary link distance test we prove
+\[
+                 11(2D+2^{h/2}+7)< M_d(h).                       \tag{10}\label{eq10}
+\]
+This suffices for safety and for the $1.1/m$ conditional probability bound through
+six exposures on every unprescribed link. As before, after omitting the root, $b-1$
+ordinary layers suffice to give $\lceil60\log m\rceil$ transitions, since $(42-60\log
+2)64>3$. Apply Lemma~\ref{mix} to the 28 blocks. The total failure probability is at
+most $84/10^{12}$ per ring.
+
+For an upper bound complete all ordinary links arbitrarily, still leaving out jumps.
+Use an infinite layer coordinate with period $d+1$ for the types. A walk of length at
+most $h$ cannot go around the ring since there are $(d+1)w>2h+2$ layers. Start at $L$
+in layer $i$, take a layer edge and count paths ending via a layer edge at type $R$
+in layer $i+1$, at lengths 1 through $h-3$. The reverse test has the same bounds by
+reversing the layer coordinate and interchanging colours. Suppressing indices leaves
+these neighbour multisets, with the subscript now denoting layer.
+\[
+\begin{array}{c|c|c}
+      &\text{ordinary}&\text{padded}\\ \hline
+ L_i&R_i,R_i,R_{i+1}&R_i,r_i,R_{i+1}\\
+ R_i&L_i,L_i,L_{i-1}&L_i,l_i,L_{i-1}\\
+ l_i& &R_i,r_i\\
+ r_i& &L_i,l_i
+\end{array}
+\]
+Let $F_1(a,z)$ count occurrences of $z$ among the first two entries at the starting
+type $a$ (zero at other starts). For each occurrence of $c$ among the neighbours of
+$z$ with \emph{one} occurrence of $a$ erased, add $F_j(a,z)$ to $F_{j+1}(z,c)$. These
+are exact counts of walks by type, even when two internal neighbours have the same
+type. Sum the stated hits and maximise over $0\le i\le d$ for $D$.
+
+For even $62\le h\le88$ the largest ratio of the left side of \eqref{eq10} to the
+right is below $.924$, at $62$. At $90$ and $92$ count \emph{all} destinations and
+last edges, maximising the total per start. The ratio is below $.317$ for both. These
+finite arithmetic comparisons use the recurrence above, reproduced in
+\texttt{bounds.py}.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$d$ & Hits at $62$ & All at $90$ & All at $92$\\
+\midrule
+4 & 140220152016 & 9040096832005827410 & 23803103304836864510\\
+5 & 109865355396 & 5529129092083093678 & 14372451192242747602\\
+\bottomrule
+\end{tabular}
+\end{center}
+From any directed edge there are at most 14 continuations of four steps by the same
+table (start with value one on every directed type and apply the continuation sum
+four times). Hence the total through length $h+1$ is bounded by 14 times the total
+through length $h-3$ plus at most $2+4+8+16=30$. This is at most 15 times the latter
+for $h\ge90$. The other terms on the left of \eqref{eq10} increase by factors at most
+four. Since $M_d(h+4)/M_d(h)>15$ for $h\ge90$, induction from 90 and 92 finishes
+\eqref{eq10}.
+
+\subhead{Jumps}
+Each side of the jump pool has $J=dwm$ vertices. The block restriction forbids at
+most $f=3d(b+1)m$ partners per endpoint in Lemma~\ref{switches}. We have
+\[
+ J-6d(b+1)m
+ \ge \frac{.99\,d}{2(2d+1)}
+       \left(1-\frac{6(b+1)}{28b}\right)2^h > .172\,2^h .      \tag{11}\label{eq11}
+\]
+Here $n\ge 4\cdot 2^h$ and $b\ge 2688$.
+
+We need a small saving over counting the whole opposite-colour ball. At any current
+directed edge, among the at most $2^{12}$ nonbacktracking continuations of length 12,
+at most $.51\cdot 2^{12}$ end at an inserted vertex. To check this, use the table
+above modulo $d+1$, now adding a third slot at each lower-case vertex for a jump to
+the opposite lower-case letter at an arbitrary padded residue. A state consists of
+the current type and incoming slot. Start with score one for lower-case types and
+zero otherwise. In each round sum the scores after following the two other slots. On
+following a jump take the \emph{maximum} score at the other end over padded residues,
+with incoming slot three. Missing jumps can only lower the count. Parallel internal
+slots on an ordinary layer are interchangeable by induction. After twelve rounds the
+maximum is 2051 for $d=4$, 2079 for $d=5$, both below $.51\cdot4096$. This bound
+holds even for arbitrary history-dependent jump destinations.
+
+From either unmatched starting point there are at most $2^j$ walks at positive length
+$j$. Apply the last twelve steps estimate for $j\ge13$, allowing $2^{13}$ for all
+shorter walks. Thus
+\[
+ D\le 2^{13}+.51\sum_{j\text{ odd},\ 1\le j\le h-3}2^j
+     <2^{13}+.51\,2^h/6 .
+\]
+Consequently $2D+2^{h/2}$ is below $.171\,2^h$ even at $h=62$. By \eqref{eq11} there
+is always an exchange. The completed matching preserves girth safety and satisfies
+the block restriction. Lemma~\ref{junction} and \sect{exact} give
+Theorem~\ref{explicit}(i).
+
+\section*{Verification and provenance}
+The code replays the integer recurrences in \sect{finite} and tests small
+instances. Lean lemmas treat the reduced connectivity problem at a padded
+deletion, the five-state calculation, the operator inequality and its directed-edge
+cut consequence, a version of the weighted cycle count with integer parameters, the
+inverse count for exchanges and several rotation bounds. The hypotheses connecting
+these lemmas to the constructed graphs remain part of the written proofs. Neither
+theorem has been formalised end to end.
+
+The four-piece assembly and ordinary ring argument adapt this project's earlier work
+\cite{grenfell}. Under Mack Grenfell's direction,
+OpenAI Codex generated the constructions, proofs, code and manuscript. Reviews of the
+earlier construction used Claude Fable, Claude Opus and Gemini Neon. Separate Codex
+agents critiqued the routing, multiplicities and numerical estimates. The longer runs
+of padded layers in \sect{long} came from that review. A further Codex review caught a short cycle in an earlier exchange argument, leading to the preliminary separation of the tag. No independent human
+verification is claimed.
+
+\begingroup\small
+\begin{thebibliography}{5}
+\setlength{\itemsep}{3pt}
+\bibitem{grenfell} M. Grenfell.
+\href{https://hexagonmath.org/2612.04422v2}{Cubic hypohamiltonian graphs of prescribed girth}.
+Hexagon 2612.04422v2, 2026.
+\bibitem{ls} N. Linial and M. Simkin.
+\href{https://doi.org/10.1002/rsa.20976}{A randomized construction of high girth regular graphs}.
+\emph{Random Structures \& Algorithms} \textbf{58} (2021), 345--369.
+\bibitem{rw} R. W. Robinson and N. C. Wormald.
+\href{https://doi.org/10.1002/rsa.3240030202}{Almost all cubic graphs are Hamiltonian}.
+\emph{Random Structures \& Algorithms} \textbf{3} (1992), 117--125.
+\bibitem{sk} Z. Skupie\'n.
+\href{https://doi.org/10.1016/j.endm.2007.01.059}{Exponentially many hypohamiltonian snarks}.
+\emph{Electronic Notes in Discrete Mathematics} \textbf{28} (2007), 417--424.
+\bibitem{w} N. C. Wormald.
+\href{https://users.monash.edu/~nwormald/papers/regsurvey.pdf}{Models of random regular graphs}.
+In \emph{Surveys in Combinatorics, 1999}, London Mathematical Society Lecture Note
+Series \textbf{267}, Cambridge University Press, 1999, 239--298.
+\end{thebibliography}
+\endgroup
+\end{document}
+

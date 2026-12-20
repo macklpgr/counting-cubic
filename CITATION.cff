@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and identify the version of the accompanying checks."
+title: "Counting cubic hypohamiltonian graphs of prescribed girth"
+authors:
+  - family-names: Grenfell
+    given-names: Mack
+    orcid: "https://orcid.org/0009-0009-6690-5121"
+version: "1"
+date-released: "2026-12-20"
+repository-code: "https://github.com/macklpgr/counting-cubic"
+url: "https://github.com/macklpgr/counting-cubic/releases/tag/v1"
